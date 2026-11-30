@@ -248,11 +248,11 @@ function renderStats() {
   guestData.forEach(g => {
     const pax = getGuestPax(g);
     const checked = isCheckedIn(g);
-    totalAmount += Number(g['金額']) || 0;
+    const side = sideKey(g);
+    if (filterMode === 'all' || side === filterMode) totalAmount += Number(g['金額']) || 0;
     totalCakes += Number(g['喜餅數量']) || 0;
     totalPeople += pax;
     if (checked) checkedPeople += pax;
-    const side = sideKey(g);
     if (side === 'groom') { groomTotal += pax; if (checked) groomPaid += pax; }
     if (side === 'bride') { brideTotal += pax; if (checked) bridePaid += pax; }
   });
@@ -261,6 +261,7 @@ function renderStats() {
   document.getElementById('stat-bride-count').textContent = `${bridePaid} / ${brideTotal}`;
   document.getElementById('stat-total-cakes').innerHTML = `${totalCakes}<small>盒</small>`;
   document.getElementById('stat-total-amount').textContent = '$' + totalAmount.toLocaleString();
+  document.getElementById('stat-amount-label').textContent = { groom: '男方禮金', bride: '女方禮金' }[filterMode] || '禮金';
 }
 
 function renderList() {
@@ -542,7 +543,7 @@ function attachEventListeners() {
       filterMode = btn.dataset.filter;
       localStorage.setItem('gift_filter_mode', filterMode);
       document.querySelectorAll('.seg').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
-      renderList();
+      renderAll();
     });
   });
 
